@@ -24,11 +24,17 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Release AAB
+      - name: Disable R8 Minify & Build Release AAB
         run: |
+          find project_files -name "build.gradle*" -exec sed -i 's/isMinifyEnabled = true/isMinifyEnabled = false/g' {} +
+          find project_files -name "build.gradle*" -exec sed -i 's/minifyEnabled true/minifyEnabled false/g' {} +
+          find project_files -name "build.gradle*" -exec sed -i 's/isShrinkResources = true/isShrinkResources = false/g' {} +
+          find project_files -name "build.gradle*" -exec sed -i 's/shrinkResources true/shrinkResources false/g' {} +
+
           GRADLE_FILE=$(find project_files -name "build.gradle*" | head -n 1)
           PROJECT_DIR=$(dirname "$GRADLE_FILE")
           cd "$PROJECT_DIR"
+
           if [ -f "gradlew" ]; then
             chmod +x gradlew
             ./gradlew bundleRelease --no-daemon --max-workers=2
